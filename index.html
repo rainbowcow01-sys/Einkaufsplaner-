@@ -1,316 +1,68 @@
-html
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Frisch & Plan – Einkaufs- & Vorratsplaner</title>
-    
-    <!-- PWA / Echte App-Einstellungen für Android & iOS -->
-    <meta name="application-name" content="Frisch & Plan">
-    <meta name="apple-mobile-web-app-title" content="Frisch & Plan">
+    <title>Frisch &amp; Plan - Einkaufs- &amp; Vorratsplaner</title>
+
+    <!-- PWA / Echte App-Einstellungen -->
+    <meta name="application-name" content="Frisch &amp; Plan">
+    <meta name="apple-mobile-web-app-title" content="Frisch &amp; Plan">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#059669">
 
-    <!-- Eigenes App-Icon (SVG als Data-URI für Homescreen & App-Menü) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M160 220h192l-20 152a24 24 0 0 1-24 20H204a24 24 0 0 1-24-20l-20-152z' fill='%23ffffff'/%3E%3Cpath d='M208 220v-44a48 48 0 0 1 96 0v44' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='296' r='26' fill='%23059669'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M160 220h192l-20 152a24 24 0 0 1-24 20H204a24 24 0 0 1-24-20l-20-152z' fill='%23ffffff'/%3E%3Cpath d='M208 220v-44a48 48 0 0 1 96 0v44' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='296' r='26' fill='%23059669'/%3E%3C/svg%3E">
+    <!-- Eigenes App-Icon (SVG als Data-URI) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M160 192h192l-16 208H176l-16-208zm48-32a48 48 0 0 1 96 0v32h-96v-32z' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M216 272l28 28 56-56' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M160 192h192l-16 208H176l-16-208zm48-32a48 48 0 0 1 96 0v32h-96v-32z' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M216 272l28 28 56-56' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-emerald-200">
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
 
-    <!-- App-Container (zentriert für Desktop, volle Breite auf Mobilgeräten) -->
-    <div class="max-w-md w-full mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative pb-24">
-
-        <!-- Header -->
-        <header class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 pt-6 pb-5 rounded-b-3xl shadow-md sticky top-0 z-20">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
-                        <i data-lucide="chef-hat" class="w-6 h-6 text-white"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold tracking-tight leading-none">Frisch & Plan</h1>
-                        <p id="sync-status-badge" class="text-emerald-100 text-xs mt-1 flex items-center gap-1.5">
-                            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
-                            <span id="sync-status-text">Lokal gespeichert</span>
-                        </p>
-                    </div>
+    <!-- Header -->
+    <header class="bg-emerald-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-white/20 p-2 rounded-xl shrink-0">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-white"></i>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="openInstallModal()" title="Als App auf dem Handy installieren" class="text-xs bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1.5 rounded-full font-medium backdrop-blur-sm flex items-center gap-1">
-                        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">App</span>
-                    </button>
-                    <button onclick="openShareModal()" class="text-xs bg-white text-emerald-700 hover:bg-emerald-50 active:scale-95 transition px-3 py-1.5 rounded-full font-bold shadow-sm flex items-center gap-1.5">
-                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                        <span>Teilen</span>
-                    </button>
-                    <button onclick="resetDemoData()" title="Beispieldaten laden" class="text-xs bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1.5 rounded-full font-medium backdrop-blur-sm">
-                        Reset
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- Modal: Als App auf dem Smartphone installieren -->
-        <div id="install-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 animate-fade-in">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-xs">
-                            <i data-lucide="smartphone" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-base">Auf Handy installieren</h3>
-                            <p class="text-xs text-slate-500">Vollbild-App mit eigenem Icon</p>
-                        </div>
-                    </div>
-                    <button onclick="closeInstallModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-full bg-slate-100">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <!-- Direkter Android-Installationsbutton (falls vom Browser unterstützt) -->
-                <div id="native-install-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-center space-y-2">
-                    <p class="text-xs font-medium text-emerald-900">Dein Gerät unterstützt die direkte Ein-Klick-Installation:</p>
-                    <button onclick="triggerNativeInstall()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Jetzt als echte App installieren</span>
-                    </button>
-                </div>
-
-                <div class="space-y-3 text-xs text-slate-600">
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
-                        <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                            <span>🤖</span> Android (Chrome):
-                        </p>
-                        <p>Tippe oben rechts auf die <strong>3 Punkte (⋮)</strong> und wähle <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
-                        <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                            <span>🍎</span> iPhone / iPad (Safari):
-                        </p>
-                        <p>Tippe unten in der Leiste auf das <strong>Teilen-Symbol (↑)</strong> und wähle <strong>„Zum Home-Bildschirm“</strong>.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal: Gemeinsam nutzen & Teilen -->
-        <div id="share-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 animate-fade-in">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <div class="bg-emerald-100 text-emerald-700 p-2 rounded-xl">
-                            <i data-lucide="users" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-base">Gemeinsam planen</h3>
-                            <p class="text-xs text-slate-500">Live-Sync für Familie, WG oder Partner</p>
-                        </div>
-                    </div>
-                    <button onclick="closeShareModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-full bg-slate-100">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <!-- Aktiver Gruppen-Raum -->
-                <div id="active-room-box" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3 hidden">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Live-Sync aktiv
-                        </span>
-                        <button onclick="leaveSyncRoom()" class="text-xs text-rose-600 hover:underline font-medium">
-                            Trennen
-                        </button>
-                    </div>
-                    <div class="bg-white rounded-xl p-2.5 border border-emerald-200 flex items-center justify-between gap-2">
-                        <div>
-                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Euer Gruppen-Code</p>
-                            <p id="display-room-code" class="font-mono font-bold text-sm text-slate-800 select-all">---</p>
-                        </div>
-                        <button onclick="copyRoomLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition active:scale-95">
-                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                            <span>Link kopieren</span>
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-emerald-800 leading-relaxed">
-                        Schicke den Link per WhatsApp oder gib den Gruppen-Code auf einem anderen Handy ein – alle Änderungen erscheinen automatisch bei allen!
+                <div class="truncate">
+                    <h1 class="font-bold text-lg leading-tight truncate">Frisch &amp; Plan</h1>
+                    <p id="sync-status" class="text-xs text-emerald-100 flex items-center gap-1 truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block"></span>
+                        Lokal gespeichert
                     </p>
                 </div>
-
-                <!-- Neuen Raum starten oder beitreten -->
-                <div id="setup-room-box" class="space-y-4">
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                        <h4 class="text-xs font-bold text-slate-700">1. Neue gemeinsame Liste starten</h4>
-                        <p class="text-xs text-slate-500">Erstellt einen eigenen Sync-Code für eure aktuellen Einträge.</p>
-                        <button onclick="createSyncRoom()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                            <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            <span>Gemeinsamen Code erstellen</span>
-                        </button>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                        <h4 class="text-xs font-bold text-slate-700">2. Bestehender Liste beitreten</h4>
-                        <form onsubmit="handleJoinRoom(event)" class="flex gap-2">
-                            <input 
-                                type="text" 
-                                id="join-room-input" 
-                                placeholder="Code eingeben (z. B. FP-8492)..." 
-                                class="flex-1 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono uppercase"
-                                required
-                            >
-                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition active:scale-95">
-                                Beitreten
-                            </button>
-                        </form>
-                    </div>
-                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openInstallModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition" title="Auf Handy installieren">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>App</span>
+                </button>
+                <button onclick="openShareModal()" class="bg-white text-emerald-700 hover:bg-emerald-50 text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm transition">
+                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                    <span>Teilen</span>
+                </button>
+                <button onclick="resetDemo()" class="bg-white/15 hover:bg-white/25 text-white text-xs px-2 py-1.5 rounded-lg transition" title="Zurücksetzen">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
             </div>
         </div>
+    </header>
 
-        <!-- Toast / Benachrichtigungs-Banner (statt alert) -->
-        <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none flex flex-col gap-2"></div>
+    <!-- Hauptbereich -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
 
-        <!-- Hauptinhalt -->
-        <main class="flex-1 px-4 pt-5 space-y-6">
-
-            <!-- ================= TAB 1: MEIN VORRAT & REZEPTE ================= -->
-            <section id="tab-pantry" class="space-y-6 animate-fade-in">
+        <!-- TAB 1: VORRAT & REZEPTE -->
+        <section id="tab-pantry" class="space-y-5">
+            <!-- Vorrat Eingabe -->
+            <div class="bg-white rounded-2xl p-4
                 
-                <!-- Vorrat Eingabekarte -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="refrigerator" class="w-5 h-5 text-emerald-600"></i>
-                            Was ist zu Hause?
-                        </h2>
-                        <span id="pantry-count" class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">0 Zutaten</span>
-                    </div>
-
-                    <!-- Eingabeformular -->
-                    <form onsubmit="handleAddPantry(event)" class="flex gap-2">
-                        <input 
-                            type="text" 
-                            id="pantry-input" 
-                            placeholder="Zutat eingeben (z. B. Tomaten)..." 
-                            class="flex-1 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
-                            required
-                        >
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1 shadow-sm transition">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Hinzu</span>
-                        </button>
-                    </form>
-
-                    <!-- Schnellauswahl Chips -->
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Schnellauswahl:</p>
-                        <div id="quick-ingredients" class="flex flex-wrap gap-1.5">
-                            <!-- Wird per JS befüllt -->
-                        </div>
-                    </div>
-
-                    <!-- Aktuelle Vorratsliste -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <div id="pantry-list" class="flex flex-wrap gap-2">
-                            <!-- Wird per JS befüllt -->
-                        </div>
-                        <p id="pantry-empty-msg" class="text-xs text-slate-400 text-center py-3 hidden">
-                            Dein Vorrat ist noch leer. Füge oben Zutaten hinzu!
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Passende Rezeptideen -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between px-1">
-                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="utensils" class="w-5 h-5 text-amber-500"></i>
-                            Rezeptideen für dich
-                        </h2>
-                        <span class="text-xs text-slate-500">Nach Treffern sortiert</span>
-                    </div>
-
-                    <div id="recipes-container" class="space-y-4">
-                        <!-- Rezeptkarten werden per JS generiert -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= TAB 2: EINKAUFSLISTE ================= -->
-            <section id="tab-shopping" class="space-y-5 hidden animate-fade-in">
-                
-                <!-- Artikel manuell hinzufügen -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-600"></i>
-                        Auf die Einkaufsliste
-                    </h2>
-
-                    <form onsubmit="handleAddShoppingItem(event)" class="space-y-2.5">
-                        <div class="flex gap-2">
-                            <input 
-                                type="text" 
-                                id="shop-name" 
-                                placeholder="Artikel (z. B. Milch, Äpfel)..." 
-                                class="flex-1 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
-                                required
-                            >
-                            <input 
-                                type="text" 
-                                id="shop-amount" 
-                                placeholder="Menge (1x)" 
-                                class="w-24 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
-                            >
-                        </div>
-                        <div class="flex gap-2">
-                            <select id="shop-category" class="flex-1 bg-slate-100 text-slate-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
-                                <option value="Obst & Gemüse">🥦 Obst & Gemüse</option>
-                                <option value="Kühlregal">🧀 Kühlregal</option>
-                                <option value="Vorratsschrank">🍝 Vorratsschrank</option>
-                                <option value="Sonstiges">🛒 Sonstiges</option>
-                            </select>
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5 shadow-sm transition">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Hinzufügen</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Status & Aufräum-Leiste -->
-                <div class="flex items-center justify-between px-1">
-                    <span id="shopping-summary" class="text-xs
