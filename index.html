@@ -48,7 +48,7 @@
                     <span>App</span>
                 </button>
                 <button onclick="openShareModal()" class="bg-white text-emerald-700 hover:bg-emerald-50 text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm transition">
-                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                     <span>Teilen</span>
                 </button>
                 <button onclick="resetDemo()" class="bg-white/15 hover:bg-white/25 text-white text-xs px-2 py-1.5 rounded-lg transition" title="Zurücksetzen">
@@ -186,46 +186,38 @@
         </div>
     </div>
 
-    <!-- MODAL: GEMEINSAM TEILEN / LIVE-SYNC -->
+    <!-- MODAL: DIREKT PER LINK TEILEN (100% AUSFALLSICHER OHNE SERVER) -->
     <div id="share-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-lg text-slate-800">Gemeinsam planen</h3>
+                <h3 class="font-bold text-lg text-slate-800">Einkaufsliste teilen</h3>
                 <button onclick="closeShareModal()" class="p-1 text-slate-400 hover:text-slate-600">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <p class="text-sm text-slate-600">Erstelle eine gemeinsame Live-Liste für Familie, Partner oder WG – ganz ohne Account oder Passwort.</p>
+            <p class="text-sm text-slate-600">Dein aktueller Vorrat und deine Einkaufsliste werden direkt im Link gespeichert – funktioniert sofort ohne Server oder Konto.</p>
 
-            <div id="share-inactive" class="space-y-3">
-                <button onclick="createSharedRoom()" id="btn-create-room" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
-                    <i data-lucide="share-2" class="w-4 h-4"></i>
-                    <span>Gemeinsamen Live-Link erstellen</span>
-                </button>
-
-                <div class="relative flex py-1 items-center">
-                    <div class="flex-grow border-t border-slate-200"></div>
-                    <span class="shrink mx-3 text-xs text-slate-400">oder Code eingeben</span>
-                    <div class="flex-grow border-t border-slate-200"></div>
-                </div>
-
-                <div class="flex gap-2">
-                    <input id="join-room-input" type="text" placeholder="Gruppen-Code einfügen..." class="flex-1 bg-slate-100 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button onclick="joinSharedRoom()" class="bg-slate-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl">Beitreten</button>
-                </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
+                <p id="share-preview-stats" class="font-semibold"></p>
+                <p class="text-emerald-700">Wenn jemand deinen Link öffnet, werden deine Artikel automatisch in seine App übernommen.</p>
             </div>
 
-            <div id="share-active" class="hidden space-y-3">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                    <p class="text-xs font-semibold text-emerald-800 mb-1">✅ Live-Sync aktiv! Gruppen-Code:</p>
-                    <p id="active-room-code" class="font-mono text-sm font-bold text-emerald-950 break-all"></p>
-                </div>
-                <button onclick="copyInviteLink()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span id="copy-btn-text">Einladungslink kopieren (für WhatsApp)</span>
+            <div class="space-y-2.5">
+                <button onclick="shareViaWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>Direkt per WhatsApp senden</span>
                 </button>
-                <button onclick="leaveSharedRoom()" class="w-full text-xs text-rose-600 hover:underline py-1">Verbindung trennen (wieder lokal nutzen)</button>
+
+                <button onclick="copyShareLink()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Link in Zwischenablage kopieren</span>
+                </button>
+
+                <button onclick="copyPlainTextList()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs transition">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Als einfache Textliste kopieren</span>
+                </button>
             </div>
         </div>
     </div>
@@ -234,7 +226,7 @@
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
     <script>
-        // --- 1. DYNAMISCHES PWA MANIFEST & SERVICE WORKER FÜR ECHTE INSTALLATION ---
+        // --- 1. DYNAMISCHES PWA MANIFEST & SERVICE WORKER ---
         (function setupPWA() {
             const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M160 192h192l-16 208H176l-16-208zm48-32a48 48 0 0 1 96 0v32h-96v-32z' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M216 272l28 28 56-56' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
             const manifest = {
@@ -250,10 +242,9 @@
                 ]
             };
             const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const manifestUrl = URL.createObjectURL(manifestBlob);
             const link = document.createElement('link');
             link.rel = 'manifest';
-            link.href = manifestUrl;
+            link.href = URL.createObjectURL(manifestBlob);
             document.head.appendChild(link);
 
             if ('serviceWorker' in navigator) {
@@ -345,61 +336,71 @@
             "brot": "Vorratsschrank", "mehl": "Vorratsschrank", "öl": "Vorratsschrank"
         };
 
-        // --- 3. STATE & STORAGE ---
+        // --- 3. STATE, LINK-CODIERUNG & STORAGE ---
         let state = {
             pantry: ["Nudeln", "Tomaten", "Zwiebeln", "Eier", "Käse"],
             shopping: [
                 { id: 101, name: "Knoblauch", amount: "1 Knolle", category: "Obst & Gemüse", checked: false },
                 { id: 102, name: "Milch", amount: "1 L", category: "Kühlregal", checked: false }
-            ],
-            updatedAt: Date.now()
+            ]
         };
 
-        let roomId = localStorage.getItem('fp_room_id') || null;
-        let syncInterval = null;
+        function encodeDataToHash(obj) {
+            const compact = {
+                p: obj.pantry,
+                s: obj.shopping.map(i => [i.name, i.amount, i.category, i.checked ? 1 : 0])
+            };
+            const json = JSON.stringify(compact);
+            return btoa(unescape(encodeURIComponent(json)));
+        }
+
+        function decodeDataFromHash(hashStr) {
+            try {
+                const json = decodeURIComponent(escape(atob(hashStr)));
+                const compact = JSON.parse(json);
+                if (compact && Array.isArray(compact.p) && Array.isArray(compact.s)) {
+                    return {
+                        pantry: compact.p,
+                        shopping: compact.s.map((arr, idx) => ({
+                            id: Date.now() + idx + Math.random(),
+                            name: arr[0] || "",
+                            amount: arr[1] || "1x",
+                            category: arr[2] || "Sonstiges",
+                            checked: Boolean(arr[3])
+                        }))
+                    };
+                }
+            } catch (e) {}
+            return null;
+        }
 
         function loadLocalState() {
             const saved = localStorage.getItem('fp_state_v1');
             if (saved) {
                 try { state = JSON.parse(saved); } catch (e) {}
             }
-            const hashRoom = window.location.hash.replace('#room=', '').trim();
-            if (hashRoom && hashRoom.length > 5) {
-                roomId = hashRoom;
-                localStorage.setItem('fp_room_id', roomId);
+
+            // Prüfen, ob ein geteilter Link (#list=...) geöffnet wurde
+            if (window.location.hash.startsWith('#list=')) {
+                const payload = window.location.hash.replace('#list=', '').trim();
+                const imported = decodeDataFromHash(payload);
+                if (imported) {
+                    state = imported;
+                    localStorage.setItem('fp_state_v1', JSON.stringify(state));
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    setTimeout(() => showToast("Geteilte Liste erfolgreich geladen!"), 400);
+                }
             }
         }
 
-        async function saveState(pushToCloud = true) {
-            state.updatedAt = Date.now();
+        function saveState() {
             localStorage.setItem('fp_state_v1', JSON.stringify(state));
             renderAll();
-            if (roomId && pushToCloud) {
-                try {
-                    await fetch(`https://jsonblob.com/api/jsonBlob/${roomId}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify(state)
-                    });
-                } catch (e) {}
-            }
         }
 
-        async function pullFromCloud() {
-            if (!roomId) return;
-            try {
-                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${roomId}`, {
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (res.ok) {
-                    const remote = await res.json();
-                    if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
-                        state = remote;
-                        localStorage.setItem('fp_state_v1', JSON.stringify(state));
-                        renderAll();
-                    }
-                }
-            } catch (e) {}
+        function buildShareUrl() {
+            const base = window.location.href.split('#')[0];
+            return `${base}#list=${encodeDataToHash(state)}`;
         }
 
         // --- 4. UI-FUNKTIONEN ---
@@ -407,7 +408,7 @@
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.classList.remove('opacity-0');
-            setTimeout(() => t.classList.add('opacity-0'), 2400);
+            setTimeout(() => t.classList.add('opacity-0'), 2600);
         }
 
         function switchTab(tab) {
@@ -514,8 +515,7 @@
                 shopping: [
                     { id: 101, name: "Knoblauch", amount: "1 Knolle", category: "Obst & Gemüse", checked: false },
                     { id: 102, name: "Milch", amount: "1 L", category: "Kühlregal", checked: false }
-                ],
-                updatedAt: Date.now()
+                ]
             };
             saveState();
             showToast("Zurückgesetzt");
@@ -523,14 +523,6 @@
 
         // --- 5. RENDERING ---
         function renderAll() {
-            // Sync Status
-            const syncEl = document.getElementById('sync-status');
-            if (roomId) {
-                syncEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse inline-block"></span> Live-Gruppe aktiv`;
-            } else {
-                syncEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block"></span> Lokal gespeichert`;
-            }
-
             // Vorrat
             document.getElementById('pantry-count').textContent = `${state.pantry.length} Zutaten`;
             const pantryList = document.getElementById('pantry-list');
@@ -638,98 +630,51 @@
             lucide.createIcons();
         }
 
-        // --- 6. MODALS & LIVE-SYNC ---
+        // --- 6. MODALS & TEILEN ---
         function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
         function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
 
         function openShareModal() {
+            const openItems = state.shopping.filter(i => !i.checked).length;
+            document.getElementById('share-preview-stats').textContent = `📦 ${state.pantry.length} Vorräte & 🛒 ${openItems} offene Einkaufsartikel im Link`;
             document.getElementById('share-modal').classList.remove('hidden');
-            updateShareModalUI();
         }
         function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
 
-        function updateShareModalUI() {
-            const active = Boolean(roomId);
-            document.getElementById('share-inactive').classList.toggle('hidden', active);
-            document.getElementById('share-active').classList.toggle('hidden', !active);
-            if (active) {
-                document.getElementById('active-room-code').textContent = roomId;
-            }
+        function shareViaWhatsApp() {
+            const url = buildShareUrl();
+            const openItems = state.shopping.filter(i => !i.checked);
+            const listPreview = openItems.length > 0
+                ? openItems.map(i => `• ${i.name} (${i.amount})`).join('\n')
+                : '• (Einkaufsliste aktuell leer)';
+            const msg = `🛒 *Unsere Einkaufsliste (Frisch & Plan)*\n\n${listPreview}\n\n👉 *In der App öffnen & bearbeiten:*\n${url}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        async function createSharedRoom() {
-            const btn = document.getElementById('btn-create-room');
-            btn.disabled = true;
-            btn.textContent = "Erstelle Live-Liste...";
-            try {
-                const res = await fetch('https://jsonblob.com/api/jsonBlob', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify(state)
-                });
-                const locationHeader = res.headers.get('Location') || res.headers.get('x-jsonblob');
-                if (locationHeader) {
-                    roomId = locationHeader.split('/').pop();
-                    localStorage.setItem('fp_room_id', roomId);
-                    window.location.hash = `room=${roomId}`;
-                    startSyncLoop();
-                    updateShareModalUI();
-                    renderAll();
-                    showToast("Live-Liste erstellt!");
-                }
-            } catch (e) {
-                showToast("Fehler beim Verbinden");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="share-2" class="w-4 h-4"></i><span>Gemeinsamen Live-Link erstellen</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        async function joinSharedRoom() {
-            const val = document.getElementById('join-room-input').value.trim();
-            if (!val) return;
-            const extracted = val.includes('#room=') ? val.split('#room=')[1].trim() : val;
-            roomId = extracted;
-            localStorage.setItem('fp_room_id', roomId);
-            window.location.hash = `room=${roomId}`;
-            await pullFromCloud();
-            startSyncLoop();
-            updateShareModalUI();
-            renderAll();
-            showToast("Mit Gruppe verbunden!");
-        }
-
-        function copyInviteLink() {
-            const url = `${window.location.href.split('#')[0]}#room=${roomId}`;
-            const text = `Hier ist unsere gemeinsame Einkaufsliste (Frisch & Plan): ${url}`;
-            navigator.clipboard.writeText(text).then(() => {
-                showToast("Einladungslink kopiert!");
+        function copyShareLink() {
+            const url = buildShareUrl();
+            navigator.clipboard.writeText(url).then(() => {
+                showToast("App-Link mit Liste kopiert!");
+                closeShareModal();
+            }).catch(() => {
+                prompt("Link kopieren:", url);
             });
         }
 
-        function leaveSharedRoom() {
-            roomId = null;
-            localStorage.removeItem('fp_room_id');
-            window.location.hash = '';
-            if (syncInterval) clearInterval(syncInterval);
-            updateShareModalUI();
-            renderAll();
-            showToast("Verbindung getrennt");
-        }
-
-        function startSyncLoop() {
-            if (syncInterval) clearInterval(syncInterval);
-            if (roomId) {
-                pullFromCloud();
-                syncInterval = setInterval(pullFromCloud, 4000);
-            }
+        function copyPlainTextList() {
+            const openItems = state.shopping.filter(i => !i.checked);
+            const text = openItems.length > 0
+                ? "🛒 Einkaufsliste:\n" + openItems.map(i => `- ${i.name} (${i.amount})`).join('\n')
+                : "🛒 Einkaufsliste ist leer.";
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Textliste kopiert!");
+                closeShareModal();
+            });
         }
 
         // Start
         loadLocalState();
         renderAll();
-        startSyncLoop();
     </script>
 </body>
 </html>
