@@ -64,5 +64,672 @@
         <!-- TAB 1: VORRAT & REZEPTE -->
         <section id="tab-pantry" class="space-y-5">
             <!-- Vorrat Eingabe -->
-            <div class="bg-white rounded-2xl p-4
-                
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="refrigerator" class="w-4 h-4 text-emerald-600"></i>
+                        Was ist zu Hause?
+                    </h2>
+                    <span id="pantry-count" class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">0 Zutaten</span>
+                </div>
+
+                <form onsubmit="addPantryItem(event)" class="flex gap-2 mb-3">
+                    <input id="pantry-input" type="text" placeholder="Zutat eingeben (z. B. Tomaten)" class="flex-1 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl flex items-center gap-1 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Hinzu</span>
+                    </button>
+                </form>
+
+                <!-- Aktive Vorrats-Chips -->
+                <div id="pantry-list" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+                <!-- Schnellauswahl -->
+                <div class="pt-2.5 border-t border-slate-100">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Schnellauswahl:</p>
+                    <div id="quick-ingredients" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Rezeptvorschläge -->
+            <div>
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="font-bold text-slate-800">Rezeptideen für dich</h2>
+                    <span class="text-xs text-slate-400">Nach Treffern sortiert</span>
+                </div>
+                <div id="recipe-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: EINKAUFSLISTE -->
+        <section id="tab-shopping" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <h2 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i data-lucide="list-plus" class="w-4 h-4 text-emerald-600"></i>
+                    Auf die Einkaufsliste
+                </h2>
+                <form onsubmit="addShoppingItem(event)" class="space-y-2">
+                    <div class="flex gap-2">
+                        <input id="shop-name" type="text" placeholder="Artikel (z. B. Milch, Äpfel)..." class="flex-1 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" required>
+                        <input id="shop-amount" type="text" placeholder="Menge (1x)" class="w-24 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="shop-category" class="flex-1 bg-slate-100 text-slate-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Obst &amp; Gemüse">🥦 Obst &amp; Gemüse</option>
+                            <option value="Kühlregal">🧀 Kühlregal</option>
+                            <option value="Vorratsschrank">🍝 Vorratsschrank</option>
+                            <option value="Sonstiges">🛒 Sonstiges</option>
+                        </select>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl flex items-center gap-1 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Hinzufügen</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+                <span id="shopping-summary" class="text-xs font-medium text-slate-500">0 Artikel offen</span>
+                <button onclick="clearChecked()" class="text-xs font-medium text-rose-600 hover:text-rose-700">Erledigte löschen</button>
+            </div>
+
+            <div id="shopping-categories" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- Untere Tab-Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
+        <div class="max-w-lg mx-auto grid grid-cols-2">
+            <button onclick="switchTab('pantry')" id="nav-pantry" class="py-3 flex flex-col items-center justify-center gap-1 text-emerald-600 font-semibold text-xs border-t-2 border-emerald-600">
+                <i data-lucide="chef-hat" class="w-5 h-5"></i>
+                <span>Vorrat &amp; Rezepte</span>
+            </button>
+            <button onclick="switchTab('shopping')" id="nav-shopping" class="py-3 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-xs border-t-2 border-transparent relative">
+                <div class="relative">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="nav-badge" class="hidden absolute -top-1.5 -right-2.5 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+                </div>
+                <span>Einkaufsliste</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL: AUF HANDY INSTALLIEREN -->
+    <div id="install-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-800">Auf Handy installieren</h3>
+                <button onclick="closeInstallModal()" class="p-1 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-600">Installiere <strong>Frisch &amp; Plan</strong> direkt als Vollbild-App mit eigenem Icon auf deinem Startbildschirm:</p>
+
+            <div id="native-install-box" class="hidden">
+                <button onclick="triggerNativeInstall()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    <span>Jetzt als echte App installieren</span>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <div>
+                    <p class="font-semibold text-slate-800">🤖 Android (Chrome):</p>
+                    <p class="text-slate-600 text-xs mt-0.5">Tippe oben rechts auf die <strong>3 Punkte (⋮)</strong> und wähle <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-200/70">
+                    <p class="font-semibold text-slate-800">🍎 iPhone / iPad (Safari):</p>
+                    <p class="text-slate-600 text-xs mt-0.5">Tippe unten in der Leiste auf das <strong>Teilen-Symbol (↑)</strong> und wähle <strong>„Zum Home-Bildschirm“</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GEMEINSAM TEILEN / LIVE-SYNC -->
+    <div id="share-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-800">Gemeinsam planen</h3>
+                <button onclick="closeShareModal()" class="p-1 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-sm text-slate-600">Erstelle eine gemeinsame Live-Liste für Familie, Partner oder WG – ganz ohne Account oder Passwort.</p>
+
+            <div id="share-inactive" class="space-y-3">
+                <button onclick="createSharedRoom()" id="btn-create-room" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Gemeinsamen Live-Link erstellen</span>
+                </button>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="shrink mx-3 text-xs text-slate-400">oder Code eingeben</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <input id="join-room-input" type="text" placeholder="Gruppen-Code einfügen..." class="flex-1 bg-slate-100 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button onclick="joinSharedRoom()" class="bg-slate-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl">Beitreten</button>
+                </div>
+            </div>
+
+            <div id="share-active" class="hidden space-y-3">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                    <p class="text-xs font-semibold text-emerald-800 mb-1">✅ Live-Sync aktiv! Gruppen-Code:</p>
+                    <p id="active-room-code" class="font-mono text-sm font-bold text-emerald-950 break-all"></p>
+                </div>
+                <button onclick="copyInviteLink()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span id="copy-btn-text">Einladungslink kopieren (für WhatsApp)</span>
+                </button>
+                <button onclick="leaveSharedRoom()" class="w-full text-xs text-rose-600 hover:underline py-1">Verbindung trennen (wieder lokal nutzen)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-Benachrichtigung -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+    <script>
+        // --- 1. DYNAMISCHES PWA MANIFEST & SERVICE WORKER FÜR ECHTE INSTALLATION ---
+        (function setupPWA() {
+            const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M160 192h192l-16 208H176l-16-208zm48-32a48 48 0 0 1 96 0v32h-96v-32z' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M216 272l28 28 56-56' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+            const manifest = {
+                name: "Frisch & Plan - Einkaufsplaner",
+                short_name: "Frisch & Plan",
+                start_url: window.location.href.split('#')[0],
+                display: "standalone",
+                background_color: "#f8fafc",
+                theme_color: "#059669",
+                icons: [
+                    { src: svgIcon, sizes: "192x192", type: "image/svg+xml" },
+                    { src: svgIcon, sizes: "512x512", type: "image/svg+xml" }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestUrl;
+            document.head.appendChild(link);
+
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        })();
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('native-install-box').classList.remove('hidden');
+        });
+
+        function triggerNativeInstall() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(() => {
+                deferredPrompt = null;
+                closeInstallModal();
+            });
+        }
+
+        // --- 2. DATEN & REZEPTE ---
+        const QUICK_ITEMS = [
+            "Nudeln", "Reis", "Kartoffeln", "Tomaten", "Zwiebeln",
+            "Knoblauch", "Eier", "Käse", "Milch", "Sahne",
+            "Paprika", "Zucchini", "Hähnchen", "Thunfisch", "Brot"
+        ];
+
+        const RECIPES = [
+            {
+                id: 1, title: "Schnelle Tomaten-Pasta", time: "15 Min.",
+                ingredients: ["Nudeln", "Tomaten", "Zwiebeln", "Knoblauch", "Käse"],
+                desc: "Zwiebeln & Knoblauch anbraten, gewürfelte Tomaten einkochen, mit Nudeln und Käse servieren."
+            },
+            {
+                id: 2, title: "Bauernfrühstück / Kartoffelpfanne", time: "25 Min.",
+                ingredients: ["Kartoffeln", "Eier", "Zwiebeln", "Käse"],
+                desc: "Kartoffelscheiben und Zwiebeln knusprig braten, verquirlte Eier darüber stocken lassen."
+            },
+            {
+                id: 3, title: "Cremige Hähnchen-Zucchini-Pfanne", time: "20 Min.",
+                ingredients: ["Hähnchen", "Zucchini", "Sahne", "Knoblauch", "Reis"],
+                desc: "Hähnchen und Zucchini anbraten, mit Knoblauch und Sahne ablöschen, dazu Reis."
+            },
+            {
+                id: 4, title: "Thunfisch-Schmelz-Toast", time: "10 Min.",
+                ingredients: ["Brot", "Thunfisch", "Käse", "Zwiebeln", "Tomaten"],
+                desc: "Brot mit Thunfisch, Zwiebelringen und Tomaten belegen und mit Käse überbacken."
+            },
+            {
+                id: 5, title: "Bunte Gemüse-Reispfanne", time: "20 Min.",
+                ingredients: ["Reis", "Paprika", "Zucchini", "Zwiebeln", "Eier"],
+                desc: "Gemüse scharf anbraten, gekochten Reis unterheben und ein Ei darin stocken lassen."
+            },
+            {
+                id: 6, title: "Shakshuka (Tomaten-Ei-Pfanne)", time: "20 Min.",
+                ingredients: ["Tomaten", "Eier", "Paprika", "Zwiebeln", "Knoblauch", "Brot"],
+                desc: "Paprika, Zwiebeln und Tomaten würzig einkochen, Eier direkt in der Soße stocken lassen."
+            },
+            {
+                id: 7, title: "Käse-Omelett mit Tomaten", time: "10 Min.",
+                ingredients: ["Eier", "Käse", "Milch", "Tomaten", "Brot"],
+                desc: "Eier mit einem Schuss Milch verquirlen, in der Pfanne stocken lassen und mit Käse füllen."
+            },
+            {
+                id: 8, title: "Pasta Tonno (Thunfisch-Nudeln)", time: "15 Min.",
+                ingredients: ["Nudeln", "Thunfisch", "Tomaten", "Zwiebeln", "Knoblauch"],
+                desc: "Thunfisch mit Zwiebeln, Knoblauch und Tomaten kurz schmoren und unter die Nudeln heben."
+            }
+        ];
+
+        const CATEGORY_GUESS = {
+            "tomaten": "Obst & Gemüse", "zwiebeln": "Obst & Gemüse", "knoblauch": "Obst & Gemüse",
+            "kartoffeln": "Obst & Gemüse", "paprika": "Obst & Gemüse", "zucchini": "Obst & Gemüse",
+            "äpfel": "Obst & Gemüse", "bananen": "Obst & Gemüse", "salat": "Obst & Gemüse",
+            "käse": "Kühlregal", "milch": "Kühlregal", "sahne": "Kühlregal", "eier": "Kühlregal",
+            "hähnchen": "Kühlregal", "butter": "Kühlregal", "joghurt": "Kühlregal",
+            "nudeln": "Vorratsschrank", "reis": "Vorratsschrank", "thunfisch": "Vorratsschrank",
+            "brot": "Vorratsschrank", "mehl": "Vorratsschrank", "öl": "Vorratsschrank"
+        };
+
+        // --- 3. STATE & STORAGE ---
+        let state = {
+            pantry: ["Nudeln", "Tomaten", "Zwiebeln", "Eier", "Käse"],
+            shopping: [
+                { id: 101, name: "Knoblauch", amount: "1 Knolle", category: "Obst & Gemüse", checked: false },
+                { id: 102, name: "Milch", amount: "1 L", category: "Kühlregal", checked: false }
+            ],
+            updatedAt: Date.now()
+        };
+
+        let roomId = localStorage.getItem('fp_room_id') || null;
+        let syncInterval = null;
+
+        function loadLocalState() {
+            const saved = localStorage.getItem('fp_state_v1');
+            if (saved) {
+                try { state = JSON.parse(saved); } catch (e) {}
+            }
+            const hashRoom = window.location.hash.replace('#room=', '').trim();
+            if (hashRoom && hashRoom.length > 5) {
+                roomId = hashRoom;
+                localStorage.setItem('fp_room_id', roomId);
+            }
+        }
+
+        async function saveState(pushToCloud = true) {
+            state.updatedAt = Date.now();
+            localStorage.setItem('fp_state_v1', JSON.stringify(state));
+            renderAll();
+            if (roomId && pushToCloud) {
+                try {
+                    await fetch(`https://jsonblob.com/api/jsonBlob/${roomId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(state)
+                    });
+                } catch (e) {}
+            }
+        }
+
+        async function pullFromCloud() {
+            if (!roomId) return;
+            try {
+                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${roomId}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (res.ok) {
+                    const remote = await res.json();
+                    if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
+                        state = remote;
+                        localStorage.setItem('fp_state_v1', JSON.stringify(state));
+                        renderAll();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // --- 4. UI-FUNKTIONEN ---
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 2400);
+        }
+
+        function switchTab(tab) {
+            const isPantry = tab === 'pantry';
+            document.getElementById('tab-pantry').classList.toggle('hidden', !isPantry);
+            document.getElementById('tab-shopping').classList.toggle('hidden', isPantry);
+
+            const navP = document.getElementById('nav-pantry');
+            const navS = document.getElementById('nav-shopping');
+            navP.className = isPantry
+                ? "py-3 flex flex-col items-center justify-center gap-1 text-emerald-600 font-semibold text-xs border-t-2 border-emerald-600"
+                : "py-3 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-xs border-t-2 border-transparent";
+            navS.className = !isPantry
+                ? "py-3 flex flex-col items-center justify-center gap-1 text-emerald-600 font-semibold text-xs border-t-2 border-emerald-600 relative"
+                : "py-3 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-xs border-t-2 border-transparent relative";
+        }
+
+        function togglePantryItem(item) {
+            const idx = state.pantry.findIndex(i => i.toLowerCase() === item.toLowerCase());
+            if (idx >= 0) {
+                state.pantry.splice(idx, 1);
+            } else {
+                state.pantry.push(item);
+            }
+            saveState();
+        }
+
+        function addPantryItem(e) {
+            e.preventDefault();
+            const input = document.getElementById('pantry-input');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!state.pantry.some(i => i.toLowerCase() === val.toLowerCase())) {
+                state.pantry.push(val);
+                saveState();
+            }
+            input.value = '';
+        }
+
+        function addMissingToShopping(missingItems) {
+            let added = 0;
+            missingItems.forEach(name => {
+                const exists = state.shopping.some(s => s.name.toLowerCase() === name.toLowerCase() && !s.checked);
+                if (!exists) {
+                    const cat = CATEGORY_GUESS[name.toLowerCase()] || "Sonstiges";
+                    state.shopping.push({
+                        id: Date.now() + Math.random(),
+                        name: name,
+                        amount: "1x",
+                        category: cat,
+                        checked: false
+                    });
+                    added++;
+                }
+            });
+            saveState();
+            showToast(added > 0 ? `${added} Zutat(en) auf die Liste gesetzt!` : "Schon alles auf der Liste!");
+        }
+
+        function addShoppingItem(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('shop-name');
+            const amountEl = document.getElementById('shop-amount');
+            const catEl = document.getElementById('shop-category');
+            const name = nameEl.value.trim();
+            if (!name) return;
+
+            state.shopping.push({
+                id: Date.now() + Math.random(),
+                name: name,
+                amount: amountEl.value.trim() || "1x",
+                category: catEl.value,
+                checked: false
+            });
+            nameEl.value = '';
+            amountEl.value = '';
+            saveState();
+            showToast(`„${name}“ hinzugefügt`);
+        }
+
+        function toggleShoppingCheck(id) {
+            const item = state.shopping.find(i => i.id === id);
+            if (item) {
+                item.checked = !item.checked;
+                saveState();
+            }
+        }
+
+        function deleteShoppingItem(id) {
+            state.shopping = state.shopping.filter(i => i.id !== id);
+            saveState();
+        }
+
+        function clearChecked() {
+            state.shopping = state.shopping.filter(i => !i.checked);
+            saveState();
+            showToast("Erledigte Artikel entfernt");
+        }
+
+        function resetDemo() {
+            if (!confirm("Möchtest du Vorrat und Einkaufsliste auf die Beispielwerte zurücksetzen?")) return;
+            state = {
+                pantry: ["Nudeln", "Tomaten", "Zwiebeln", "Eier", "Käse"],
+                shopping: [
+                    { id: 101, name: "Knoblauch", amount: "1 Knolle", category: "Obst & Gemüse", checked: false },
+                    { id: 102, name: "Milch", amount: "1 L", category: "Kühlregal", checked: false }
+                ],
+                updatedAt: Date.now()
+            };
+            saveState();
+            showToast("Zurückgesetzt");
+        }
+
+        // --- 5. RENDERING ---
+        function renderAll() {
+            // Sync Status
+            const syncEl = document.getElementById('sync-status');
+            if (roomId) {
+                syncEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse inline-block"></span> Live-Gruppe aktiv`;
+            } else {
+                syncEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block"></span> Lokal gespeichert`;
+            }
+
+            // Vorrat
+            document.getElementById('pantry-count').textContent = `${state.pantry.length} Zutaten`;
+            const pantryList = document.getElementById('pantry-list');
+            pantryList.innerHTML = state.pantry.length === 0
+                ? `<span class="text-xs text-slate-400 italic">Noch keine Zutaten eingetragen.</span>`
+                : state.pantry.map(item => `
+                    <button onclick="togglePantryItem('${item.replace(/'/g, "\\'")}')" class="bg-emerald-600 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-2xs">
+                        <span>✓ ${item}</span>
+                        <span class="opacity-75">×</span>
+                    </button>
+                `).join('');
+
+            // Schnellauswahl
+            const quickEl = document.getElementById('quick-ingredients');
+            quickEl.innerHTML = QUICK_ITEMS.map(item => {
+                const active = state.pantry.some(p => p.toLowerCase() === item.toLowerCase());
+                return `
+                    <button onclick="togglePantryItem('${item}')" class="${active ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'} border text-xs px-2.5 py-1 rounded-lg transition">
+                        ${active ? '✓' : '+'} ${item}
+                    </button>
+                `;
+            }).join('');
+
+            // Rezepte sortieren
+            const pantryLower = state.pantry.map(p => p.toLowerCase());
+            const scoredRecipes = RECIPES.map(r => {
+                const have = r.ingredients.filter(ing => pantryLower.includes(ing.toLowerCase()));
+                const missing = r.ingredients.filter(ing => !pantryLower.includes(ing.toLowerCase()));
+                const ratio = have.length / r.ingredients.length;
+                return { ...r, have, missing, ratio };
+            }).sort((a, b) => b.ratio - a.ratio);
+
+            const recipeList = document.getElementById('recipe-list');
+            recipeList.innerHTML = scoredRecipes.map(r => {
+                const ready = r.missing.length === 0;
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border ${ready ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-100'}">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-bold text-slate-800 text-sm">${r.title}</h3>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${ready ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                ${ready ? 'Alles da!' : `${r.have.length}/${r.ingredients.length} da`}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3 leading-relaxed">${r.desc}</p>
+                        <div class="flex flex-wrap gap-1.5 mb-3">
+                            ${r.have.map(i => `<span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">✓ ${i}</span>`).join('')}
+                            ${r.missing.map(i => `<span class="text-[11px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md font-medium">+ ${i}</span>`).join('')}
+                        </div>
+                        ${r.missing.length > 0 ? `
+                            <button onclick='addMissingToShopping(${JSON.stringify(r.missing)})' class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                                <span>${r.missing.length} fehlende Zutat(en) auf Einkaufsliste</span>
+                            </button>
+                        ` : `
+                            <div class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Sofort kochbar (${r.time})</span>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+
+            // Einkaufsliste
+            const openCount = state.shopping.filter(i => !i.checked).length;
+            document.getElementById('shopping-summary').textContent = `${openCount} Artikel offen`;
+            const badge = document.getElementById('nav-badge');
+            badge.textContent = openCount;
+            badge.classList.toggle('hidden', openCount === 0);
+
+            const categories = ["Obst & Gemüse", "Kühlregal", "Vorratsschrank", "Sonstiges"];
+            const catIcons = { "Obst & Gemüse": "🥦", "Kühlregal": "🧀", "Vorratsschrank": "🍝", "Sonstiges": "🛒" };
+            const shopEl = document.getElementById('shopping-categories');
+
+            if (state.shopping.length === 0) {
+                shopEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-100">Deine Einkaufsliste ist leer.</div>`;
+            } else {
+                shopEl.innerHTML = categories.map(cat => {
+                    const items = state.shopping.filter(i => i.category === cat);
+                    if (items.length === 0) return '';
+                    return `
+                        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">${catIcons[cat]} ${cat}</h3>
+                            <div class="divide-y divide-slate-100">
+                                ${items.map(item => `
+                                    <div class="py-2.5 px-1 flex items-center justify-between gap-2">
+                                        <button onclick="toggleShoppingCheck(${item.id})" class="flex items-center gap-3 flex-1 text-left">
+                                            <span class="w-5 h-5 rounded-md border flex items-center justify-center transition ${item.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">
+                                                ${item.checked ? '✓' : ''}
+                                            </span>
+                                            <span class="text-sm ${item.checked ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${item.name}</span>
+                                        </button>
+                                        <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">${item.amount}</span>
+                                        <button onclick="deleteShoppingItem(${item.id})" class="text-slate-300 hover:text-rose-500 p-1">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- 6. MODALS & LIVE-SYNC ---
+        function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+        function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+
+        function openShareModal() {
+            document.getElementById('share-modal').classList.remove('hidden');
+            updateShareModalUI();
+        }
+        function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
+
+        function updateShareModalUI() {
+            const active = Boolean(roomId);
+            document.getElementById('share-inactive').classList.toggle('hidden', active);
+            document.getElementById('share-active').classList.toggle('hidden', !active);
+            if (active) {
+                document.getElementById('active-room-code').textContent = roomId;
+            }
+        }
+
+        async function createSharedRoom() {
+            const btn = document.getElementById('btn-create-room');
+            btn.disabled = true;
+            btn.textContent = "Erstelle Live-Liste...";
+            try {
+                const res = await fetch('https://jsonblob.com/api/jsonBlob', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(state)
+                });
+                const locationHeader = res.headers.get('Location') || res.headers.get('x-jsonblob');
+                if (locationHeader) {
+                    roomId = locationHeader.split('/').pop();
+                    localStorage.setItem('fp_room_id', roomId);
+                    window.location.hash = `room=${roomId}`;
+                    startSyncLoop();
+                    updateShareModalUI();
+                    renderAll();
+                    showToast("Live-Liste erstellt!");
+                }
+            } catch (e) {
+                showToast("Fehler beim Verbinden");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="share-2" class="w-4 h-4"></i><span>Gemeinsamen Live-Link erstellen</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function joinSharedRoom() {
+            const val = document.getElementById('join-room-input').value.trim();
+            if (!val) return;
+            const extracted = val.includes('#room=') ? val.split('#room=')[1].trim() : val;
+            roomId = extracted;
+            localStorage.setItem('fp_room_id', roomId);
+            window.location.hash = `room=${roomId}`;
+            await pullFromCloud();
+            startSyncLoop();
+            updateShareModalUI();
+            renderAll();
+            showToast("Mit Gruppe verbunden!");
+        }
+
+        function copyInviteLink() {
+            const url = `${window.location.href.split('#')[0]}#room=${roomId}`;
+            const text = `Hier ist unsere gemeinsame Einkaufsliste (Frisch & Plan): ${url}`;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Einladungslink kopiert!");
+            });
+        }
+
+        function leaveSharedRoom() {
+            roomId = null;
+            localStorage.removeItem('fp_room_id');
+            window.location.hash = '';
+            if (syncInterval) clearInterval(syncInterval);
+            updateShareModalUI();
+            renderAll();
+            showToast("Verbindung getrennt");
+        }
+
+        function startSyncLoop() {
+            if (syncInterval) clearInterval(syncInterval);
+            if (roomId) {
+                pullFromCloud();
+                syncInterval = setInterval(pullFromCloud, 4000);
+            }
+        }
+
+        // Start
+        loadLocalState();
+        renderAll();
+        startSyncLoop();
+    </script>
+</body>
+</html>
